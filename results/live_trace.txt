@@ -1,0 +1,165 @@
+==============================================================================
+ SPRINT live demo  -  emulated network: one-way delay 50 ms  jitter +/-5 ms  loss 8.0% random
+==============================================================================
+[server] SPRINT server listening on udp://127.0.0.1:5000  tick 60 Hz, snapshots 30 Hz  netem: one-way delay 50 ms  jitter +/-5 ms  loss 8.0% random
+[server] Bot joined as player 1 from 127.0.0.1:34568
+[server] Harvi joined as player 2 from 127.0.0.1:60577
+[Harvi] connected: I am player 2
+[Bot] connected: I am player 1
+[Harvi] tick=53    rtt=111.7ms jitter= 8.5ms uplink loss est= 2.3% K=4  pos=(235,475) score=1 correction= 0.0u snaps=25
+      event: Bot joined
+      event: Harvi joined
+      event: Harvi collected orb 5 (1 pts)
+      event: Bot collected orb 0 (1 pts)
+[Bot] tick=53    rtt=112.9ms jitter= 7.6ms uplink loss est= 4.5% K=4  pos=(235,353) score=1 correction= 0.0u snaps=23
+      event: Bot joined
+      event: Harvi joined
+      event: Harvi collected orb 5 (1 pts)
+      event: Bot collected orb 0 (1 pts)
+
+--- PACKET ANATOMY (first packet of each kind, captured from the socket) ---
+
+[Harvi -> server]
+SPRINT packet, 18 bytes
+  off   bytes              field                    meaning
+  ----  -----------------  ------------------------ ----------------------------------------
+  0000  53                 magic                    'S' = this is a SPRINT packet
+  0001  10                 version | type           version 1, type 0 = CONNECT
+  0002  00 00              sequence                 0  (sender's packet counter)
+  0004  00 00              ack                      0  (newest packet received from peer)
+  0006  00 00 00 00        ack bitfield             00000000000000000000000000000000  (1 = packet ack-1-i also received)
+  000a  00 00              tick                     0  (sender's game tick)
+  000c  05                 name length              5
+  000d  48 61 72 76 69     name                     'Harvi'
+
+[server -> client]
+SPRINT packet, 19 bytes
+  off   bytes              field                    meaning
+  ----  -----------------  ------------------------ ----------------------------------------
+  0000  53                 magic                    'S' = this is a SPRINT packet
+  0001  11                 version | type           version 1, type 1 = ACCEPT
+  0002  00 00              sequence                 0  (sender's packet counter)
+  0004  00 00              ack                      0  (newest packet received from peer)
+  0006  00 00 00 00        ack bitfield             00000000000000000000000000000000  (1 = packet ack-1-i also received)
+  000a  00 09              tick                     9  (sender's game tick)
+  000c  01                 player id                1
+  000d  3c                 tick rate                60 Hz
+  000e  02                 snapshot every           2 ticks  (30 Hz)
+  000f  03 e8              arena width              1000
+  0011  02 58              arena height             600
+
+[Harvi -> server]
+SPRINT packet, 17 bytes
+  off   bytes              field                    meaning
+  ----  -----------------  ------------------------ ----------------------------------------
+  0000  53                 magic                    'S' = this is a SPRINT packet
+  0001  12                 version | type           version 1, type 2 = INPUT
+  0002  00 01              sequence                 1  (sender's packet counter)
+  0004  00 00              ack                      0  (newest packet received from peer)
+  0006  00 00 00 00        ack bitfield             00000000000000000000000000000000  (1 = packet ack-1-i also received)
+  000a  00 01              tick                     1  (sender's game tick)
+  000c  01                 K (redundancy)           1 inputs repeated in this packet
+  000d  00 00              first input seq          0
+  000f  00                 input #0                 buttons 00000 = none
+  0010  00                 reliable events          0
+
+[server -> client]
+SPRINT packet, 86 bytes
+  off   bytes              field                    meaning
+  ----  -----------------  ------------------------ ----------------------------------------
+  0000  53                 magic                    'S' = this is a SPRINT packet
+  0001  13                 version | type           version 1, type 3 = SNAPSHOT
+  0002  00 01              sequence                 1  (sender's packet counter)
+  0004  00 00              ack                      0  (newest packet received from peer)
+  0006  00 00 00 00        ack bitfield             00000000000000000000000000000000  (1 = packet ack-1-i also received)
+  000a  00 0a              tick                     10  (sender's game tick)
+  000c  ff ff              last processed input     none
+  000e  ff ff              baseline tick            FULL snapshot
+  0010  02                 changed players          2
+  0011  01 0f                player id, mask        player 1, fields 1111
+  0013  00 dc                  x                    220
+  0015  00 be                  y                    190
+  0017  00 00                  score                0
+  0019  00                     flags                00000000 (bit0 = dashing)
+  001a  02 0f                player id, mask        player 2, fields 1111
+  001c  01 54                  x                    340
+  001e  01 18                  y                    280
+  0020  00 00                  score                0
+  0022  00                     flags                00000000 (bit0 = dashing)
+  0023  00                 removed players          0
+  0024  06                 changed orbs             6
+  0025  00 01 1b 00 ad       orb                    id 0 at (283,173)
+  002a  01 01 a2 02 0d       orb                    id 1 at (418,525)
+  002f  02 02 a8 00 6b       orb                    id 2 at (680,107)
+  0034  03 02 94 00 35       orb                    id 3 at (660,53)
+  0039  04 03 81 02 08       orb                    id 4 at (897,520)
+  003e  05 01 31 01 17       orb                    id 5 at (305,279)
+  0043  02                 reliable events          2
+  0044  00 00 05 01 01 42 6f 74   msg #0                 PLAYER_JOINED 01 42 6f 74
+  004c  00 01 07 01 02 48 61 72 76 69   msg #1                 PLAYER_JOINED 02 48 61 72 76 69
+
+--- LIVE STATUS (one line per second) ---
+[Harvi] tick=114   rtt=114.5ms jitter= 5.7ms uplink loss est= 5.0% K=4  pos=(480,525) score=2 correction= 0.0u snaps=51
+      event: Harvi collected orb 5 (2 pts)
+      event: Bot collected orb 1 (2 pts)
+[Bot] tick=114   rtt=117.3ms jitter= 8.1ms uplink loss est= 8.0% K=4  pos=(482,528) score=2 correction= 0.0u snaps=51
+      event: Harvi collected orb 5 (2 pts)
+      event: Bot collected orb 1 (2 pts)
+[Harvi] tick=174   rtt=113.9ms jitter=10.4ms uplink loss est= 5.0% K=4  pos=(811,520) score=2 correction= 0.0u snaps=77
+      event: Bot collected orb 0 (3 pts)
+[Bot] tick=174   rtt=110.0ms jitter= 7.0ms uplink loss est=10.0% K=4  pos=(772,518) score=3 correction= 0.0u snaps=80
+      event: Bot collected orb 0 (3 pts)
+[Harvi] tick=234   rtt=112.1ms jitter= 8.7ms uplink loss est=13.0% K=5  pos=(801,270) score=3 correction= 0.0u snaps=103
+      event: Harvi collected orb 4 (3 pts)
+      event: Bot collected orb 0 (4 pts)
+[Bot] tick=234   rtt=112.6ms jitter= 5.4ms uplink loss est= 7.0% K=4  pos=(797,247) score=4 correction= 0.0u snaps=108
+      event: Harvi collected orb 4 (3 pts)
+      event: Bot collected orb 0 (4 pts)
+[Harvi] tick=294   rtt=115.6ms jitter= 6.3ms uplink loss est= 9.0% K=5  pos=(661,85) score=4 correction= 0.0u snaps=131
+      event: Harvi collected orb 4 (4 pts)
+      event: Bot collected orb 0 (5 pts)
+      event: Bot collected orb 2 (6 pts)
+[Bot] tick=294   rtt=111.6ms jitter= 4.9ms uplink loss est= 5.0% K=4  pos=(659,86) score=6 correction= 0.0u snaps=138
+      event: Harvi collected orb 4 (4 pts)
+      event: Bot collected orb 0 (5 pts)
+      event: Bot collected orb 2 (6 pts)
+[Harvi] tick=354   rtt=111.6ms jitter= 9.2ms uplink loss est= 8.0% K=5  pos=(406,70) score=4 correction= 0.0u snaps=159
+      event: Bot collected orb 3 (7 pts)
+[Bot] tick=354   rtt=115.4ms jitter= 4.7ms uplink loss est=10.0% K=4  pos=(399,71) score=7 correction= 0.0u snaps=166
+      event: Bot collected orb 3 (7 pts)
+[Harvi] tick=414   rtt=114.5ms jitter= 6.1ms uplink loss est= 9.0% K=5  pos=(328,195) score=5 correction= 0.0u snaps=185
+      event: Bot collected orb 0 (8 pts)
+      event: Harvi collected orb 4 (5 pts)
+      event: Bot collected orb 1 (9 pts)
+[Bot] tick=414   rtt=109.2ms jitter=13.1ms uplink loss est= 5.0% K=4  pos=(347,193) score=9 correction= 0.0u snaps=193
+      event: Bot collected orb 0 (8 pts)
+      event: Harvi collected orb 4 (5 pts)
+      event: Bot collected orb 1 (9 pts)
+[Harvi] tick=474   rtt=112.0ms jitter= 7.3ms uplink loss est=11.0% K=5  pos=(443,385) score=5 correction= 0.0u snaps=213
+      event: Bot collected orb 5 (10 pts)
+[Bot] tick=474   rtt=112.5ms jitter= 7.6ms uplink loss est= 3.0% K=3  pos=(442,468) score=10 correction= 0.0u snaps=222
+      event: Bot collected orb 5 (10 pts)
+[Harvi] tick=534   rtt=114.6ms jitter= 6.1ms uplink loss est=10.0% K=5  pos=(773,478) score=5 correction= 0.0u snaps=243
+      event: Bot collected orb 4 (11 pts)
+      event: Bot collected orb 3 (12 pts)
+[Bot] tick=534   rtt=111.4ms jitter=13.0ms uplink loss est= 5.0% K=4  pos=(692,478) score=12 correction= 0.0u snaps=250
+      event: Bot collected orb 4 (11 pts)
+      event: Bot collected orb 3 (12 pts)
+[Harvi] tick=594   rtt=114.2ms jitter=12.5ms uplink loss est= 6.0% K=5  pos=(781,401) score=9 correction= 0.0u snaps=270
+      event: Harvi collected orb 0 (6 pts)
+      event: Harvi collected orb 0 (7 pts)
+      event: Harvi collected orb 0 (8 pts)
+      event: Harvi collected orb 2 (9 pts)
+      event: Bot collected orb 2 (13 pts)
+[Bot] tick=594   rtt=114.9ms jitter= 7.3ms uplink loss est= 3.0% K=3  pos=(860,401) score=13 correction= 0.0u snaps=277
+      event: Harvi collected orb 0 (6 pts)
+      event: Harvi collected orb 0 (7 pts)
+      event: Harvi collected orb 0 (8 pts)
+      event: Harvi collected orb 2 (9 pts)
+      event: Bot collected orb 2 (13 pts)
+
+--- FINAL REPORT ---
+Harvi : sent 596 input packets, network dropped 52 (8.7%); client's own loss estimate 6.0%  -> chose K=5;  RTT 114.2 ms; snapshots decoded 270, undecodable 0
+Bot   : sent 596 input packets, network dropped 38 (6.4%); client's own loss estimate 3.0%  -> chose K=3;  RTT 114.9 ms; snapshots decoded 277, undecodable 0
+server: received 1093 packets, sent 612, downlink dropped 49; players applied inputs = Bot:591, Harvi:589
+scores: Bot=13, Harvi=9

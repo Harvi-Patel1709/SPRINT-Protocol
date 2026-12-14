@@ -1,0 +1,5 @@
+# SPRINT needs only the Python standard library to run the protocol, server,
+# bot clients and benchmarks.  The extras below are for graphs and the GUI.
+matplotlib>=3.7      # testbed/plot_results.py
+pygame>=2.5          # demo/gui_client.py, demo/side_by_side.py
+pillow>=10.0         # stitching demo frames into results/side_by_side_strip.png
